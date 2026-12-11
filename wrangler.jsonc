@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "modelenvilopeinvite",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+  // To save RSVPs, create a KV namespace and uncomment this (put in its id):
+  // ,"kv_namespaces": [{ "binding": "RSVPS", "id": "PASTE_YOUR_KV_ID_HERE" }]
+}

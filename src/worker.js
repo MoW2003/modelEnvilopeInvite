@@ -1,9 +1,9 @@
-// Cloudflare Pages Function: /api/rsvp
-// Saves RSVPs into a KV namespace bound as RSVPS.
+// Cloudflare Worker: serves the invitation from /public and handles /api/rsvp.
+// RSVPs are saved into a KV namespace bound as RSVPS (see README).
 // View all replies: https://your-site.pages.dev/api/rsvp?key=YOUR_ADMIN_KEY
 //   (ADMIN_KEY is an environment variable you set in the Pages project settings)
 
-export async function onRequestPost({ request, env }) {
+async function handlePost(request, env) {
   if (!env.RSVPS) return new Response('RSVP storage not configured', { status: 503 });
 
   let body;
@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env }) {
   return Response.json({ ok: true });
 }
 
-export async function onRequestGet({ request, env }) {
+async function handleGet(request, env) {
   const key = new URL(request.url).searchParams.get('key');
   if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
   if (!env.RSVPS) return new Response('RSVP storage not configured', { status: 503 });
@@ -55,3 +55,15 @@ ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.attending}</td><td>${r.guest
 </table>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/rsvp') {
+      if (request.method === 'POST') return handlePost(request, env);
+      if (request.method === 'GET') return handleGet(request, env);
+      return new Response('Method not allowed', { status: 405 });
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
